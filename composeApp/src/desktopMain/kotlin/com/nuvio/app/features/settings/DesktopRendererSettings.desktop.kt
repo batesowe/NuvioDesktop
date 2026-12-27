@@ -6,6 +6,7 @@ import java.util.Locale
 private const val OpenGlRenderer = "OPENGL"
 private const val RenderApiEnvironmentVariable = "SKIKO_RENDER_API"
 private const val RenderApiSystemProperty = "skiko.renderApi"
+private const val InteropBlendingSystemProperty = "compose.interop.blending"
 
 internal actual object DesktopRendererSettings {
     private const val openGlEnabledKey = "open_gl_enabled"
@@ -63,7 +64,20 @@ internal actual object DesktopRendererSettings {
 }
 
 internal fun applyDesktopRendererPreference() {
+    applyWindowsInteropBlending()
     DesktopRendererSettings.applyBeforeCompose()
+}
+
+// Presents the Direct3D interface through the Windows compositor. Without this,
+// G-SYNC can engage for the Nuvio window and the display flickers as the UI's
+// irregular frame rate moves the refresh rate. Must run before Compose starts.
+internal fun applyWindowsInteropBlending(
+    osName: String = System.getProperty("os.name").orEmpty(),
+) {
+    if (!osName.startsWith("windows", ignoreCase = true)) return
+    // Keep an explicit -Dcompose.interop.blending=false working.
+    if (System.getProperty(InteropBlendingSystemProperty) != null) return
+    System.setProperty(InteropBlendingSystemProperty, "true")
 }
 
 internal fun supportsWindowsOpenGlRenderer(
