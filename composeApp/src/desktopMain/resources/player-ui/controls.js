@@ -3225,7 +3225,10 @@ document.addEventListener("pointerup", finishChromePointerInteraction, true);
 document.addEventListener("pointercancel", finishChromePointerInteraction, true);
 document.addEventListener("dragend", clearPressedButton, true);
 document.addEventListener("pointerleave", event => {
-  if (!event.relatedTarget) updateChromePointerInside(false);
+  if (!event.relatedTarget) {
+    updateChromePointerInside(false);
+    if (event.pointerType === "mouse") hideChromeFromAutoTimer();
+  }
 }, true);
 document.addEventListener("focusin", event => {
   isChromeFocusInside = !isChromePointerDown &&
